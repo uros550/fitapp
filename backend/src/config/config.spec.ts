@@ -70,4 +70,15 @@ describe('parseConfig', () => {
     expect(message).not.toContain('super-secret-value');
     expect(message).not.toContain('not-a-number');
   });
+
+  it('adds the note about where the configuration was read from', () => {
+    let message = '';
+    try {
+      parseConfig({}, '.env file NOT found at somewhere');
+    } catch (error) {
+      message = error instanceof Error ? error.message : '';
+    }
+
+    expect(message).toContain('.env file NOT found at somewhere');
+  });
 });
