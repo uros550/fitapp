@@ -24,7 +24,8 @@ const schema = z
 
 export type Config = z.infer<typeof schema>;
 
-export function parseConfig(env: NodeJS.ProcessEnv): Config {
+//"note" adds context to the error message, for example where the .env file was looked for.
+export function parseConfig(env: NodeJS.ProcessEnv, note?: string): Config {
   const parsed = schema.safeParse(env);
 
   if (!parsed.success) {
@@ -32,7 +33,8 @@ export function parseConfig(env: NodeJS.ProcessEnv): Config {
     const problems = parsed.error.issues.map(
       (issue) => `- ${issue.path.join('.')}: ${issue.message}`,
     );
-    throw new Error(`Invalid environment configuration:\n${problems.join('\n')}`);
+    const where = note ? ` (${note})` : '';
+    throw new Error(`Invalid environment configuration${where}:\n${problems.join('\n')}`);
   }
 
   return parsed.data;
