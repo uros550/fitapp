@@ -1,6 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Health } from './core/health';
+import { Theme } from './core/theme';
 
 type ServerState = 'checking' | 'ok' | 'unavailable';
 type DatabaseState = 'ok' | 'unavailable';
@@ -13,6 +14,7 @@ type DatabaseState = 'ok' | 'unavailable';
 })
 export class App {
   private readonly health = inject(Health);
+  protected readonly theme = inject(Theme);
 
   protected readonly serverState = signal<ServerState>('checking');
   protected readonly databaseState = signal<DatabaseState>('unavailable');

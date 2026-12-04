@@ -1,0 +1,76 @@
+/* Design tokens, components use only these variables, so a color can be changed in one place */
+:root {
+  color-scheme: light;
+
+  /* Colors (light theme) */
+  --color-bg: #f7f9f6;
+  --color-surface: #ffffff;
+  --color-surface-hover: #eef3ee;
+  --color-border: #dce5dd;
+  --color-border-strong: #b9c9bc;
+  --color-text: #1e4620;
+  --color-text-secondary: #5b6f5e;
+  --color-accent: #1e4620;
+  --color-primary: #2e7d4f;
+  --color-primary-hover: #276b43;
+  --color-on-primary: #ffffff;
+  --color-focus: #2e7d4f;
+  --color-danger: #b54a42;
+
+  /* Macronutrient colors, for charts and indicators only (not for text) */
+  --color-protein: #2e7d4f;
+  --color-carbs: #d9943c;
+  --color-fat: #b54a42;
+
+  --shadow-card: 0 1px 2px rgb(30 70 32 / 6%), 0 4px 12px rgb(30 70 32 / 6%);
+
+  /* Typography */
+  --font-sans: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-base: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.5rem;
+  --font-size-2xl: 2rem;
+  --line-height-base: 1.5;
+  --line-height-tight: 1.2;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+
+  /* Shape and motion */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-full: 9999px;
+  --transition-fast: 150ms ease;
+}
+
+/* Dark theme: only values that differ are overridden */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #0f1e14;
+  --color-surface: #162e1f;
+  --color-surface-hover: #1c3827;
+  --color-border: #24402e;
+  --color-border-strong: #355a43;
+  --color-text: #e0e6e2;
+  --color-text-secondary: #8aa090;
+  --color-accent: #3b945e;
+  --color-primary: #2e7d4f;
+  --color-primary-hover: #2a7048;
+  --color-focus: #3b945e;
+  --color-danger: #d46a62;
+
+  --color-protein: #3b945e;
+  --color-carbs: #b2702e;
+  --color-fat: #963530;
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 40%);
+}

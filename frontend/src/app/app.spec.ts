@@ -7,6 +7,7 @@ describe('App', () => {
   let http: HttpTestingController;
 
   beforeEach(async () => {
+    localStorage.clear();
     await TestBed.configureTestingModule({
       imports: [App],
       providers: [provideHttpClient(), provideHttpClientTesting()],
@@ -14,13 +15,22 @@ describe('App', () => {
     http = TestBed.inject(HttpTestingController);
   });
 
-  afterEach(() => http.verify());
+  afterEach(() => {
+    http.verify();
+    document.documentElement.removeAttribute('data-theme');
+  });
 
   function render() {
     const fixture = TestBed.createComponent(App);
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     return { fixture, element };
+  }
+
+  // The page also has the theme switch, so the retry button is found by its text
+  function retryButton(element: HTMLElement): HTMLButtonElement | null {
+    const buttons = Array.from(element.querySelectorAll('button'));
+    return buttons.find((button) => button.textContent?.trim() === 'Try again') ?? null;
   }
 
   it('shows the title and a checking message while waiting for the server', () => {
@@ -40,7 +50,7 @@ describe('App', () => {
 
     expect(element.textContent).toContain('Server status: ok');
     expect(element.textContent).toContain('Database status: ok');
-    expect(element.querySelector('button')).toBeNull();
+    expect(retryButton(element)).toBeNull();
   });
 
   it('shows an unavailable database and a retry button', () => {
@@ -51,7 +61,7 @@ describe('App', () => {
 
     expect(element.textContent).toContain('Server status: ok');
     expect(element.textContent).toContain('Database status: unavailable');
-    expect(element.querySelector('button')).not.toBeNull();
+    expect(retryButton(element)).not.toBeNull();
   });
 
   it('shows an unavailable message when the health check fails', () => {
@@ -62,7 +72,7 @@ describe('App', () => {
 
     expect(element.textContent).toContain('Server is unavailable.');
     expect(element.textContent).not.toContain('Database status');
-    expect(element.querySelector('button')).not.toBeNull();
+    expect(retryButton(element)).not.toBeNull();
   });
 
   it('treats an unexpected status value as unavailable', () => {
@@ -80,7 +90,7 @@ describe('App', () => {
     http.expectOne('/api/health').flush(null, { status: 500, statusText: 'Server Error' });
     fixture.detectChanges();
 
-    element.querySelector('button')?.click();
+    retryButton(element)?.click();
     fixture.detectChanges();
     expect(element.textContent).toContain('Checking server...');
 
@@ -88,5 +98,20 @@ describe('App', () => {
     fixture.detectChanges();
 
     expect(element.textContent).toContain('Database status: ok');
+  });
+
+  it('switches the theme with the temporary theme switch', () => {
+    const { fixture, element } = render();
+    http.expectOne('/api/health').flush({ status: 'ok', database: 'ok' });
+    fixture.detectChanges();
+
+    const toggle = element.querySelector<HTMLButtonElement>('button[aria-pressed]');
+    expect(toggle?.getAttribute('aria-pressed')).toBe('false');
+
+    toggle?.click();
+    fixture.detectChanges();
+
+    expect(toggle?.getAttribute('aria-pressed')).toBe('true');
+    expect(document.documentElement.dataset['theme']).toBe('dark');
   });
 });

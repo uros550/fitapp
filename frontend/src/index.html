@@ -2,10 +2,31 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Frontend</title>
+    <title>FitApp</title>
     <base href="/" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
+    <script>
+      // Sets the theme before the first paint so the page does not flash the wrong theme.
+      // Same key and rules as core/theme.ts: a valid saved choice wins, otherwise the system setting.
+      (function () {
+        var theme = null;
+        try {
+          var stored = localStorage.getItem('fitapp-theme');
+          if (stored === 'light' || stored === 'dark') {
+            theme = stored;
+          }
+        } catch (error) {
+          // Storage can be blocked: fall through to the system setting.
+        }
+        if (!theme) {
+          var systemIsDark =
+            window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          theme = systemIsDark ? 'dark' : 'light';
+        }
+        document.documentElement.setAttribute('data-theme', theme);
+      })();
+    </script>
   </head>
   <body>
     <app-root></app-root>
