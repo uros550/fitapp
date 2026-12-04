@@ -1,21 +1,36 @@
 <main class="page">
-  <h1>FitApp</h1>
+  <header class="page-header">
+    <h1 class="page-title">FitApp</h1>
+    <!-- Temporary: replaced by the theme switch in the profile menu -->
+    <button
+      type="button"
+      class="button button-secondary"
+      [attr.aria-pressed]="theme.current() === 'dark'"
+      (click)="theme.toggle()"
+    >
+      Dark theme
+    </button>
+  </header>
 
-  <section class="status" aria-live="polite">
+  <section class="status-card" aria-live="polite">
     @switch (serverState()) {
       @case ('checking') {
-        <p class="status-text">Checking server...</p>
+        <p>Checking server...</p>
       }
       @case ('ok') {
-        <p class="status-text">Server status: ok</p>
-        <p class="status-text">Database status: {{ databaseState() }}</p>
+        <p>Server status: ok</p>
+        <p>Database status: {{ databaseState() }}</p>
         @if (databaseState() === 'unavailable') {
-          <button type="button" (click)="checkServer()">Try again</button>
+          <button type="button" class="button button-primary" (click)="checkServer()">
+            Try again
+          </button>
         }
       }
       @case ('unavailable') {
-        <p class="status-text">Server is unavailable.</p>
-        <button type="button" (click)="checkServer()">Try again</button>
+        <p>Server is unavailable.</p>
+        <button type="button" class="button button-primary" (click)="checkServer()">
+          Try again
+        </button>
       }
     }
   </section>
