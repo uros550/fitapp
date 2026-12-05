@@ -1,0 +1,22 @@
+<h1>Home</h1>
+
+<section class="status-card" aria-live="polite">
+  @switch (serverState()) {
+    @case ('checking') {
+      <p>Checking server...</p>
+    }
+    @case ('ok') {
+      <p>Server status: ok</p>
+      <p>Database status: {{ databaseState() }}</p>
+      @if (databaseState() === 'unavailable') {
+        <button type="button" class="button button-primary" (click)="checkServer()">
+          Try again
+        </button>
+      }
+    }
+    @case ('unavailable') {
+      <p>Server is unavailable.</p>
+      <button type="button" class="button button-primary" (click)="checkServer()">Try again</button>
+    }
+  }
+</section>

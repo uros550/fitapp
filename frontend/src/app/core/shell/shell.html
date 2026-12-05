@@ -1,0 +1,29 @@
+<div class="shell">
+  <a class="brand" routerLink="/">FitApp</a>
+  <app-profile-menu class="profile" />
+
+  <nav class="nav" aria-label="Main">
+    <ul class="nav-list">
+      @for (item of navItems; track item.path) {
+        <li>
+          <a
+            class="nav-link"
+            [routerLink]="item.path"
+            routerLinkActive="active"
+            ariaCurrentWhenActive="page"
+            [routerLinkActiveOptions]="{ exact: item.exact }"
+          >
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <path [attr.d]="item.icon" />
+            </svg>
+            <span>{{ item.label }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+
+  <main class="content">
+    <router-outlet />
+  </main>
+</div>
