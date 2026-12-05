@@ -49,6 +49,11 @@
   --radius-lg: 1rem;
   --radius-full: 9999px;
   --transition-fast: 150ms ease;
+
+  /* Layout. The sidebar/tab bar switch happens at 48rem (see shell.css): media queries cannot read custom properties */
+  --sidebar-width: 14rem;
+  --tab-bar-height: 4rem;
+  --topbar-height: 3.5rem;
 }
 
 /* Dark theme: only values that differ are overridden */

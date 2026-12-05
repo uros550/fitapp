@@ -1,0 +1,28 @@
+<button
+  #trigger
+  type="button"
+  class="avatar"
+  aria-label="Account menu"
+  aria-controls="profile-menu-panel"
+  [attr.aria-expanded]="open()"
+  (click)="toggle()"
+>
+  {{ initial }}
+</button>
+
+@if (open()) {
+  <div class="panel" id="profile-menu-panel">
+    <p class="panel-username">{{ username }}</p>
+    <a class="panel-item" routerLink="/settings" (click)="close()">Settings</a>
+    <button
+      type="button"
+      class="panel-item"
+      role="switch"
+      [attr.aria-checked]="theme.current() === 'dark'"
+      (click)="theme.toggle()"
+    >
+      <span>Dark theme</span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+  </div>
+}
