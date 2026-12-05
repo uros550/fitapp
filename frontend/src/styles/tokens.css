@@ -16,6 +16,10 @@
   --color-on-primary: #ffffff;
   --color-focus: #2e7d4f;
   --color-danger: #b54a42;
+  --color-danger-surface: #fbeceb;
+  --color-success-surface: #e6f2ea;
+  /* Border of text inputs: strong enough to see the field edge (3:1 against the surface) */
+  --color-input-border: #7d907f;
 
   /* Macronutrient colors, for charts and indicators only (not for text) */
   --color-protein: #2e7d4f;
@@ -72,6 +76,9 @@
   --color-primary-hover: #2a7048;
   --color-focus: #3b945e;
   --color-danger: #d46a62;
+  --color-danger-surface: #3d2321;
+  --color-success-surface: #1f4a30;
+  --color-input-border: #6f8a77;
 
   --color-protein: #3b945e;
   --color-carbs: #b2702e;

@@ -1,0 +1,87 @@
+/*
+ * Shared UI elements: button, card and notice. The text field is a component (shared/field).
+ * Only tokens from tokens.css are used here, so a color changes in one place.
+ *
+ * Button (works on <button> and <a>; a link cannot be disabled, so use aria-disabled="true"):
+ *   <button type="button" class="btn btn--primary">Save</button>
+ *   <a class="btn btn--secondary" routerLink="/">Back</a>
+ *
+ * Card:
+ *   <section class="card"><h2 class="card__title">Title</h2>...</section>
+ *
+ * Notice (the author picks the role: alert for errors, status for success):
+ *   <p class="notice notice--error" role="alert">Something went wrong.</p>
+ *   <p class="notice notice--success" role="status">Saved.</p>
+ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+  font-weight: 500;
+  line-height: var(--line-height-tight);
+  text-align: center;
+  text-decoration: none;
+  transition: background-color var(--transition-fast);
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.btn--primary:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-primary-hover);
+}
+
+.btn--secondary {
+  background: transparent;
+  border-color: var(--color-accent);
+  color: var(--color-text);
+}
+
+.btn--secondary:hover:not(:disabled, [aria-disabled='true']) {
+  background: var(--color-surface-hover);
+}
+
+.btn:disabled,
+.btn[aria-disabled='true'] {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.card {
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+}
+
+.card__title {
+  margin-bottom: var(--space-3);
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+}
+
+.notice {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+}
+
+.notice--error {
+  background: var(--color-danger-surface);
+  border-color: var(--color-danger);
+}
+
+.notice--success {
+  background: var(--color-success-surface);
+  border-color: var(--color-primary);
+}

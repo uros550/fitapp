@@ -1,0 +1,18 @@
+<label class="label" [attr.for]="inputId">{{ label() }}</label>
+<input
+  class="control"
+  [id]="inputId"
+  [type]="type()"
+  [value]="value()"
+  [disabled]="disabled()"
+  [attr.autocomplete]="autocomplete()"
+  [attr.aria-invalid]="error() ? 'true' : null"
+  [attr.aria-describedby]="describedBy()"
+  (input)="onInput($event)"
+/>
+@if (hint()) {
+  <p class="hint" [id]="hintId">{{ hint() }}</p>
+}
+@if (error()) {
+  <p class="error" [id]="errorId">{{ error() }}</p>
+}
