@@ -1,5 +1,6 @@
 import path from 'node:path';
 import express from 'express';
+import { errorHandler } from './errors';
 
 export interface AppOptions {
   /** Returns true when the database answers. Must never throw. */
@@ -10,6 +11,9 @@ export interface AppOptions {
 
 export function createApp(options: AppOptions) {
   const app = express();
+
+  // Request bodies are small JSON documents; anything bigger is rejected.
+  app.use('/api', express.json({ limit: '10kb' }));
 
   // Always answers 200 while the server runs, so a hosting health check does not
   // restart the app just because the database is temporarily unavailable.
@@ -32,6 +36,9 @@ export function createApp(options: AppOptions) {
       res.sendFile(path.join(frontendDir, 'index.html'));
     });
   }
+
+  // Must stay last: it turns every error from the routes above into the JSON error format.
+  app.use(errorHandler);
 
   return app;
 }
