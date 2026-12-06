@@ -1,5 +1,27 @@
 <h1>Home</h1>
 
+<div class="cards">
+  <section class="card">
+    <h2 class="card__title">Calories today</h2>
+    <p class="empty">No meals logged yet.</p>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Macros</h2>
+    <p class="empty">Protein, carbs and fat will appear here.</p>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Today's workout</h2>
+    <p class="empty">No workout for today.</p>
+  </section>
+
+  <section class="card">
+    <h2 class="card__title">Weekly activity</h2>
+    <p class="empty">No activity this week yet.</p>
+  </section>
+</div>
+
 <section class="card status-card" aria-live="polite">
   @switch (serverState()) {
     @case ('checking') {

@@ -1,0 +1,36 @@
+<h1 class="card__title">Create account</h1>
+
+<form class="form" novalidate (submit)="onSubmit($event)">
+  <app-field
+    label="Username"
+    autocomplete="username"
+    [hint]="usernameHint"
+    [formField]="registerForm.username"
+    [error]="fieldError(registerForm.username)"
+  />
+  <app-field
+    label="Password"
+    type="password"
+    autocomplete="new-password"
+    [hint]="passwordHint"
+    [formField]="registerForm.password"
+    [error]="fieldError(registerForm.password)"
+  />
+  <app-field
+    label="Confirm password"
+    type="password"
+    autocomplete="new-password"
+    [formField]="registerForm.confirmPassword"
+    [error]="fieldError(registerForm.confirmPassword)"
+  />
+
+  @if (notAvailable()) {
+    <p class="notice" role="status">
+      Registration is not available yet: the server part is not built.
+    </p>
+  }
+
+  <button type="submit" class="btn btn--primary">Create account</button>
+</form>
+
+<p class="login-link">Already have an account? <a class="link" routerLink="/login">Sign in</a></p>

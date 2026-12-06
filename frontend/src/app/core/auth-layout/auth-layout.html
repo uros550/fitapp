@@ -1,0 +1,21 @@
+<div class="layout">
+  <header class="top">
+    <span class="brand">FitApp</span>
+    <button
+      type="button"
+      class="theme-switch"
+      role="switch"
+      [attr.aria-checked]="theme.current() === 'dark'"
+      (click)="theme.toggle()"
+    >
+      <span>Dark theme</span>
+      <span class="switch" aria-hidden="true"></span>
+    </button>
+  </header>
+
+  <main class="content">
+    <div class="card panel">
+      <router-outlet />
+    </div>
+  </main>
+</div>

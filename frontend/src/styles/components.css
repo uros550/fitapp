@@ -1,4 +1,4 @@
-/*
+/* 
  * Shared UI elements: button, card and notice. The text field is a component (shared/field).
  * Only tokens from tokens.css are used here, so a color changes in one place.
  *
@@ -12,6 +12,8 @@
  * Notice (the author picks the role: alert for errors, status for success):
  *   <p class="notice notice--error" role="alert">Something went wrong.</p>
  *   <p class="notice notice--success" role="status">Saved.</p>
+ * Text link (inside a form or a card):
+ *   <a class="link" routerLink="/login">Back to sign in</a>
  */
 
 .btn {
@@ -84,4 +86,14 @@
 .notice--success {
   background: var(--color-success-surface);
   border-color: var(--color-primary);
+}
+
+.link {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
 }
