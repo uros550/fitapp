@@ -11,3 +11,14 @@
   align-items: flex-start;
   gap: var(--space-3);
 }
+
+/* Four placeholder cards: one column on a phone, more when there is room */
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--space-4);
+}
+
+.empty {
+  color: var(--color-text-secondary);
+}

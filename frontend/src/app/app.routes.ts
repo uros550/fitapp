@@ -1,8 +1,41 @@
-import { Routes } from '@angular/router';
+import { CanMatchFn, Routes } from '@angular/router';
 import { Shell } from './core/shell/shell';
+import { AuthLayout } from './core/auth-layout/auth-layout';
+
+// Paths that are shown in the auth layout.
+// The auth block below matches only for these. Without this check "/" would match the block
+// (it has an empty path) and show an empty auth layout instead of Home.
+const AUTH_PATHS = ['login', 'register', 'forgot-password'];
+const isAuthPath: CanMatchFn = (_route, segments) => AUTH_PATHS.includes(segments[0]?.path ?? '');
 
 // Every page lives inside the shell, including "Page not found", so navigation stays visible.
 export const routes: Routes = [
+  // Sign-in screens live outside the shell, so there is no navigation before signing in.
+  // This block must stay before the shell block: the shell has a catch-all route.
+  {
+    path: '',
+    component: AuthLayout,
+    canMatch: [isAuthPath],
+    children: [
+      {
+        path: 'login',
+        title: 'Sign in - FitApp',
+        loadComponent: () => import('./features/auth/login/login').then((m) => m.Login),
+      },
+      {
+        path: 'register',
+        title: 'Create account - FitApp',
+        loadComponent: () => import('./features/auth/register/register').then((m) => m.Register),
+      },
+      {
+        path: 'forgot-password',
+        title: 'Forgot password - FitApp',
+        loadComponent: () =>
+          import('./features/auth/forgot-password/forgot-password').then((m) => m.ForgotPassword),
+      },
+    ],
+  },
+  // Every other page lives inside the shell, including "Page not found", so navigation stays visible.
   {
     path: '',
     component: Shell,

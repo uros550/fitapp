@@ -39,6 +39,18 @@ describe('Home', () => {
     http.expectOne('/api/health').flush({ status: 'ok', database: 'ok' });
   });
 
+  it('shows the four placeholder cards with empty states', () => {
+    const { element } = render();
+    const titles = Array.from(element.querySelectorAll('.cards h2')).map((h) =>
+      h.textContent?.trim(),
+    );
+
+    expect(titles).toEqual(['Calories today', 'Macros', "Today's workout", 'Weekly activity']);
+    expect(element.querySelectorAll('.cards .empty').length).toBe(4);
+
+    http.expectOne('/api/health').flush({ status: 'ok', database: 'ok' });
+  });
+
   it('shows server and database status when both are fine', () => {
     const { fixture, element } = render();
 

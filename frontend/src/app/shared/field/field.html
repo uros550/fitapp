@@ -9,6 +9,7 @@
   [attr.aria-invalid]="error() ? 'true' : null"
   [attr.aria-describedby]="describedBy()"
   (input)="onInput($event)"
+  (blur)="onBlur()"
 />
 @if (hint()) {
   <p class="hint" [id]="hintId">{{ hint() }}</p>

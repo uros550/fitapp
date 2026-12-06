@@ -1,5 +1,18 @@
+import { Component, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { Field } from './field';
+import { form, FormField } from '@angular/forms/signals';
+import { Field, fieldError } from './field';
+
+// Small host component, so the field is tested the way features will use it
+@Component({
+  imports: [Field, FormField],
+  selector: 'app-test-host',
+  template: '<app-field label="Username" [formField]="userForm.username" />',
+})
+class TestHost {
+  readonly model = signal({ username: '' });
+  readonly userForm = form(this.model);
+}
 
 describe('Field', () => {
   beforeEach(async () => {
@@ -98,5 +111,60 @@ describe('Field', () => {
     const { control } = render({ autocomplete: 'current-password' });
 
     expect(control.getAttribute('autocomplete')).toBe('current-password');
+  });
+
+  it('emits touch when the input loses focus', () => {
+    const { fixture, control } = render();
+    let touchCount = 0;
+    fixture.componentInstance.touch.subscribe(() => touchCount++);
+
+    control.dispatchEvent(new Event('blur'));
+
+    expect(touchCount).toBe(1);
+  });
+
+  it('works with Signal Forms: typing updates the model and leaving the field marks it touched', () => {
+    const fixture = TestBed.createComponent(TestHost);
+    fixture.detectChanges();
+    const control = (fixture.nativeElement as HTMLElement).querySelector(
+      'input',
+    ) as HTMLInputElement;
+
+    control.value = 'anna';
+    control.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.model().username).toBe('anna');
+    expect(fixture.componentInstance.userForm.username().touched()).toBe(false);
+
+    control.dispatchEvent(new Event('blur'));
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.userForm.username().touched()).toBe(true);
+  });
+});
+
+describe('fieldError', () => {
+  // A tiny stand-in for the state of a Signal Forms field
+  function state(touched: boolean, errors: { message?: string }[]) {
+    return () => ({ touched: () => touched, errors: () => errors });
+  }
+
+  it('returns the first message once the field is touched', () => {
+    const field = state(true, [{ message: 'First' }, { message: 'Second' }]);
+
+    expect(fieldError(field)).toBe('First');
+  });
+
+  it('returns nothing before the field is touched', () => {
+    expect(fieldError(state(false, [{ message: 'First' }]))).toBeNull();
+  });
+
+  it('returns nothing when there are no errors', () => {
+    expect(fieldError(state(true, []))).toBeNull();
+  });
+
+  it('returns nothing when the first error has no message', () => {
+    expect(fieldError(state(true, [{}]))).toBeNull();
   });
 });

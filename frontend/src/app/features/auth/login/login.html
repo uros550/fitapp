@@ -1,0 +1,29 @@
+<h1 class="card__title">Sign in</h1>
+
+<form class="form" novalidate (submit)="onSubmit($event)">
+  <app-field
+    label="Username"
+    autocomplete="username"
+    [formField]="loginForm.username"
+    [error]="fieldError(loginForm.username)"
+  />
+
+  <div class="password-group">
+    <app-field
+      label="Password"
+      type="password"
+      autocomplete="current-password"
+      [formField]="loginForm.password"
+      [error]="fieldError(loginForm.password)"
+    />
+    <a class="link forgot" routerLink="/forgot-password">Forgot password?</a>
+  </div>
+
+  @if (notAvailable()) {
+    <p class="notice" role="status">Sign in is not available yet: the server part is not built.</p>
+  }
+
+  <button type="submit" class="btn btn--primary">Sign in</button>
+</form>
+
+<p class="alternative">No account yet? <a class="link" routerLink="/register">Create account</a></p>
