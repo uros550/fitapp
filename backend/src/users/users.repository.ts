@@ -1,6 +1,20 @@
 import type { Knex } from 'knex';
 import type { User, UserRole, UsersRepository, UserStatus } from '../auth/auth.types';
 
+export interface NewUser {
+  username: string;
+  passwordHash: string;
+  role: UserRole;
+  status: UserStatus;
+}
+
+// Creating accounts is not needed for login, so it is kept out of UsersRepository.
+// The admin script uses it now, and registration will use it later.
+export interface UserCreation {
+  createUser(user: NewUser): Promise<void>;
+  adminExists(): Promise<boolean>;
+}
+
 // The users table as the database returns it (snake_case columns).
 interface UserRow {
   id: number;
@@ -25,7 +39,7 @@ function toUser(row: UserRow): User {
 }
 
 // Takes the Knex instance as a parameter, so the server, scripts and tests choose the database.
-export function createUsersRepository(db: Knex): UsersRepository {
+export function createUsersRepository(db: Knex): UsersRepository & UserCreation {
   return {
     async findByUsername(username) {
       const row = await db<UserRow>('users')
@@ -56,6 +70,20 @@ export function createUsersRepository(db: Knex): UsersRepository {
       await db('users')
         .where({ id: userId })
         .update({ failed_login_count: 0, locked_until: null, updated_at: now });
+    },
+
+    async createUser(user) {
+      await db('users').insert({
+        username: user.username,
+        password_hash: user.passwordHash,
+        role: user.role,
+        status: user.status,
+      });
+    },
+
+    async adminExists() {
+      const row = await db('users').where({ role: 'admin' }).first('id');
+      return row !== undefined;
     },
   };
 }

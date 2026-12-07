@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "migrate:latest": "tsx src/database/migrate.ts latest",
     "migrate:status": "tsx src/database/migrate.ts status",
-    "migrate:rollback": "tsx src/database/migrate.ts rollback"
+    "migrate:rollback": "tsx src/database/migrate.ts rollback",
+    "admin:create": "tsx src/scripts/create-admin.ts"
   },
   "keywords": [],
   "author": "",

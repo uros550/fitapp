@@ -1,7 +1,7 @@
 import path from 'node:path';
-import readline from 'node:readline/promises';
 import knex, { type Knex } from 'knex';
 import { config } from '../config/env';
+import { confirmTarget } from './confirm-target';
 import { knexConfig } from './knex-config';
 import { describeTarget, requiresConfirmation, type MigrationTarget } from './migration-guard';
 
@@ -16,32 +16,19 @@ function parseCommand(arg: string | undefined): Command {
   throw new Error('Usage: migrate.ts <latest|status|rollback>');
 }
 
-//the person must type the exact database name, so a reflex "y" can never confirm a wrong target.
-async function confirmTarget(database: string): Promise<boolean> {
-  if (!process.stdin.isTTY) {
-    return false; //no interactive terminal: refuse instead of guessing
-  }
-  const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
-  try {
-    const answer = await rl.question(`Type the database name "${database}" to continue: `);
-    return answer.trim() === database;
-  } finally {
-    rl.close();
-  }
-}
-
 //Knex types the result of migrate.list() loosely, so the item shape is checked here at runtime.
+//Completed migrations are objects with a "name"; other items may be a string or have a "file".
 function migrationName(item: unknown): string {
   if (typeof item === 'string') {
     return item;
   }
-  if (
-    typeof item === 'object' &&
-    item !== null &&
-    'file' in item &&
-    typeof item.file === 'string'
-  ) {
-    return item.file;
+  if (typeof item === 'object' && item !== null) {
+    if ('name' in item && typeof item.name === 'string') {
+      return item.name;
+    }
+    if ('file' in item && typeof item.file === 'string') {
+      return item.file;
+    }
   }
   return JSON.stringify(item);
 }
