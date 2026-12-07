@@ -15,7 +15,8 @@
     "migrate:latest": "tsx src/database/migrate.ts latest",
     "migrate:status": "tsx src/database/migrate.ts status",
     "migrate:rollback": "tsx src/database/migrate.ts rollback",
-    "admin:create": "tsx src/scripts/create-admin.ts"
+    "admin:create": "tsx src/scripts/create-admin.ts",
+    "test:integration": "tsx --env-file=.env.test src/database/migrate.ts latest && vitest run --config vitest.integration.config.mts"
   },
   "keywords": [],
   "author": "",
