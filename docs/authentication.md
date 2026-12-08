@@ -1,7 +1,8 @@
 # Authentication
 
-Login, sessions, CSRF protection and the admin account. Registration, the admin panel and
-password requests are separate, later steps.
+Login, sessions, CSRF protection and the admin account.
+Registration, the admin panel and password requests are
+separate, later steps.
 
 ## How it works
 
@@ -24,6 +25,7 @@ case), `password_hash`, `role` (`user` or `admin`, at most one admin), `status` 
 `sessions`: `id`, `user_id` (foreign key to `users`, no cascade: accounts are deactivated,
 never deleted), `token_hash` (unique, 64 lowercase hex characters), `csrf_token`,
 `created_at`, `last_seen_at`, `expires_at`.
+
 
 ## Endpoints
 
@@ -104,10 +106,19 @@ passwords. This is an accepted trade-off for a small private app.
 ## Passwords
 
 bcrypt (the native `bcrypt` package, which hashes on a thread pool and does not block the
-server). The cost factor is `BCRYPT_COST` (10-14, default 12); every +1 doubles the time and
+server). The cost factor is `BCRYPT_COST` (10-14, default 12); every +1 doubles the time, and
 the cost is stored inside each hash, so it can be raised later. At startup the server hashes
 once and logs `bcrypt cost N: one hash takes about X ms`. Aim for roughly 250-500 ms on the
-Render instance. bcrypt only uses the first 72 bytes of a password.
+Render instance.
+
+Render Free has a very slow CPU: cost 12 took about 1.5 s per login there and cost 10 takes
+about 0.4 s, so production uses `BCRYPT_COST=10` (the lowest allowed value; the default stays 12
+for faster machines). Unknown usernames are compared against a dummy hash made with the
+configured cost, so `BCRYPT_COST` must have the same value everywhere accounts are created or
+checked (the Render dashboard and `.env.aiven`). Otherwise the response time would reveal which
+usernames exist.
+
+bcrypt only uses the first 72 bytes of a password.
 
 ## Configuration
 
@@ -115,27 +126,28 @@ Render instance. bcrypt only uses the first 72 bytes of a password.
 | --------------- | ---------------------------------------------------------------------------------------- |
 | `APP_ORIGIN`    | Required. The only origin allowed to change data. `http://localhost:4200` locally, `https://fitapp-32pz.onrender.com` on Render. No trailing slash. |
 | `COOKIE_SECURE` | Required, `true` or `false`. `true` in production (HTTPS only). No default on purpose, so forgetting it stops the startup instead of weakening the cookies. |
-| `TRUST_PROXY`   | Number of reverse proxies in front of the app (default 0). Needed so the real client IP is seen, for example by the login limit. |
-| `BCRYPT_COST`   | bcrypt cost factor, 10-14 (default 12).                                                  |
+| `TRUST_PROXY`   | Number of reverse proxies in front of the app (default 0). Needed so the real client IP is seen, for example by the login limit. 3 on Render, see below. |
+| `BCRYPT_COST`   | bcrypt cost factor, 10-14 (default 12, 10 on Render).                                    |
 
 `APP_ORIGIN` and `COOKIE_SECURE` are also needed in `.env.aiven`, because the migration
 runner and the admin script read the full configuration.
 
 ### TRUST_PROXY on Render
 
-The correct number depends on the proxies Render puts in front of the app, and Render only
-appends to `X-Forwarded-For`, it does not clear what a client sends. Start with `1` and
-verify after deploying, using wrong logins with an unknown username (they do not lock any
-account):
+Render uses `TRUST_PROXY=3`. Render does not document the number and Cloudflare sits in front
+of it, so it was found by measuring on the live site, with failed logins for an unknown username
+(they lock no account) and the `RateLimit` response header (`remaining`):
 
-1. Send two failed logins and look at the `RateLimit` header (`remaining`). Add
-   `-H "X-Forwarded-For: 9.9.9.9"` to the second one. `remaining` must keep going down. If it
-   goes back up, the client can choose its own IP and `TRUST_PROXY` is too high.
-2. Send one more from a second network (for example a phone hotspot). `remaining` must start
-   from the full limit again. If it continues from the first network's count, all clients
-   share one address and `TRUST_PROXY` is too low.
+- `1` and `2`: `remaining` jumped around, so the key used by the limit changed from request to
+  request (it was the address of a proxy, not of the client).
+- `3`: `remaining` went down by exactly one per request, requests with a made-up
+  `X-Forwarded-For` header (`9.9.9.9`, `8.8.8.8`) stayed in the same bucket, and a request from
+  another network (a phone hotspot) started with a fresh bucket.
 
-The limit restarts with the server, so a redeploy clears it.
+Repeat the check if the proxy chain may have changed (for example after changing the hosting):
+the same requests, one at a time. A value that is too low makes many users share one bucket; a
+value that is too high lets a client choose its own address with `X-Forwarded-For`. The limit
+restarts with the server, so a redeploy clears it.
 
 ## Creating the admin account
 
