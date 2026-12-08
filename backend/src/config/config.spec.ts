@@ -5,11 +5,13 @@ const localEnv = {
   DB_HOST: '127.0.0.1',
   DB_PORT: '5432',
   DB_USER: 'fitapp_dev',
-  DB_PASSWORD: 'arhipelago3',
+  DB_PASSWORD: 'not-a-real-password',
   DB_NAME: 'fitapp_dev',
+  APP_ORIGIN: 'http://localhost:4200',
+  COOKIE_SECURE: 'false',
 };
 
-//returns the error message for an invalid configuration (empty if it was valid).
+// Returns the error message for an invalid configuration (empty if it was valid).
 function errorMessage(env: NodeJS.ProcessEnv): string {
   try {
     parseConfig(env);
@@ -29,13 +31,25 @@ describe('parseConfig', () => {
       HOST: '127.0.0.1',
       DB_PORT: 5432,
       DB_SSL: 'disable',
+      APP_ORIGIN: 'http://localhost:4200',
+      COOKIE_SECURE: false,
+      TRUST_PROXY: 0,
+      BCRYPT_COST: 12,
     });
   });
 
-  it('names every missing database variable', () => {
+  it('names every missing required variable', () => {
     const message = errorMessage({});
 
-    for (const name of ['DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME']) {
+    for (const name of [
+      'DB_HOST',
+      'DB_PORT',
+      'DB_USER',
+      'DB_PASSWORD',
+      'DB_NAME',
+      'APP_ORIGIN',
+      'COOKIE_SECURE',
+    ]) {
       expect(message).toContain(name);
     }
   });
@@ -80,5 +94,50 @@ describe('parseConfig', () => {
     }
 
     expect(message).toContain('.env file NOT found at somewhere');
+  });
+
+  describe('APP_ORIGIN', () => {
+    it('accepts a production origin', () => {
+      const config = parseConfig({ ...localEnv, APP_ORIGIN: 'https://fitapp-32pz.onrender.com' });
+
+      expect(config.APP_ORIGIN).toBe('https://fitapp-32pz.onrender.com');
+    });
+
+    it.each(['https://example.com/', 'https://example.com/app', 'localhost:4200', ''])(
+      'rejects "%s" because it is not a plain origin',
+      (value) => {
+        expect(errorMessage({ ...localEnv, APP_ORIGIN: value })).toContain('APP_ORIGIN');
+      },
+    );
+  });
+
+  describe('COOKIE_SECURE', () => {
+    it('turns the text "true" into a boolean', () => {
+      expect(parseConfig({ ...localEnv, COOKIE_SECURE: 'true' }).COOKIE_SECURE).toBe(true);
+    });
+
+    it.each(['yes', '1', 'TRUE', ''])('rejects "%s"', (value) => {
+      expect(errorMessage({ ...localEnv, COOKIE_SECURE: value })).toContain('COOKIE_SECURE');
+    });
+  });
+
+  describe('TRUST_PROXY', () => {
+    it('accepts a number of proxies', () => {
+      expect(parseConfig({ ...localEnv, TRUST_PROXY: '1' }).TRUST_PROXY).toBe(1);
+    });
+
+    it.each(['-1', 'abc', '6'])('rejects "%s"', (value) => {
+      expect(errorMessage({ ...localEnv, TRUST_PROXY: value })).toContain('TRUST_PROXY');
+    });
+  });
+
+  describe('BCRYPT_COST', () => {
+    it.each(['10', '14'])('accepts the boundary value %s', (value) => {
+      expect(parseConfig({ ...localEnv, BCRYPT_COST: value }).BCRYPT_COST).toBe(Number(value));
+    });
+
+    it.each(['9', '15', 'abc'])('rejects "%s"', (value) => {
+      expect(errorMessage({ ...localEnv, BCRYPT_COST: value })).toContain('BCRYPT_COST');
+    });
   });
 });

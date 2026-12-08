@@ -91,6 +91,38 @@ describe('backend app', () => {
     });
   });
 
+  describe('request bodies', () => {
+    it('answers a JSON 400 for a malformed JSON body', async () => {
+      const baseUrl = await start({ checkDatabase: databaseOk });
+
+      const response = await fetch(`${baseUrl}/api/nothing`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: '{"broken"',
+      });
+
+      expect(response.status).toBe(400);
+      expect(await response.json()).toEqual({
+        error: { code: 'INVALID_JSON', message: 'Request body must be valid JSON.' },
+      });
+    });
+
+    it('rejects a body larger than the limit', async () => {
+      const baseUrl = await start({ checkDatabase: databaseOk });
+
+      const response = await fetch(`${baseUrl}/api/nothing`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text: 'a'.repeat(20_000) }),
+      });
+
+      expect(response.status).toBe(413);
+      expect(await response.json()).toEqual({
+        error: { code: 'PAYLOAD_TOO_LARGE', message: 'Request body is too large.' },
+      });
+    });
+  });
+
   describe('frontend', () => {
     it('serves static files', async () => {
       const baseUrl = await start({ checkDatabase: databaseOk, frontendDir });
